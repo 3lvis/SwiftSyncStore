@@ -15,7 +15,7 @@ public struct ContentView: View {
         NavigationView {
             List {
                 if store.isBooting { HStack { ProgressView(); Text("Syncing…") } }
-
+                
                 ForEach(store.items) { item in
                     Button(action: { editing = item }) {
                         HStack {
