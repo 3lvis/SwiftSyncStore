@@ -5,17 +5,17 @@ public struct ContentView: View {
         Item(title: "Buy milk"),
         Item(title: "Walk dog", updatedAt: Date().addingTimeInterval(-3600))
     ]))
-    
+
     @State private var showingAdd = false
     @State private var editing: Item? = nil
     @State private var alertMessage: String?
     @State private var bootTask: Task<Void, Error>? = nil
-    
+
     public var body: some View {
         NavigationView {
             List {
                 if store.isBooting { HStack { ProgressView(); Text("Syncing…") } }
-                
+
                 ForEach(store.items) { item in
                     Button(action: { editing = item }) {
                         HStack {
