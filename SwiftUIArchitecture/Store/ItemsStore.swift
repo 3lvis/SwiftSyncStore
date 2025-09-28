@@ -17,10 +17,10 @@ public final class ItemsStore {
         public var lastSync: Date?
         public var schemaVersion: Int = 1
     }
-    
-    public init(service: ItemsService, cacheLocation: DiskCache<Snapshot>.Location = .init()) {
+
+    public init(service: ItemsService, cacheLocation: DiskCache<Snapshot>.Location? = nil) {
         self.service = service
-        self.cacheLocation = cacheLocation
+        self.cacheLocation = cacheLocation ?? DiskCache<Snapshot>.Location()
     }
     
     public func start() -> Task<Void, Error> {
