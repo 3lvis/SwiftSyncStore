@@ -1,6 +1,6 @@
 import Foundation
 
-public actor DiskCache<T: Codable & Sendable> {
+public actor DiskCache<T: Codable> {
     public struct Location {
         public let directory: FileManager.SearchPathDirectory
         public let domain: FileManager.SearchPathDomainMask
@@ -29,16 +29,22 @@ public actor DiskCache<T: Codable & Sendable> {
     }
     
     public func load() async throws -> T? {
-        try await Task.detached { [url = self.url, decoder = self.decoder] in
+        let url = self.url
+        
+        let maybeData = try await Task.detached { () -> Data? in
             guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-            let data = try Data(contentsOf: url)
-            return try decoder.decode(T.self, from: data)
+            return try Data(contentsOf: url)
         }.value
+        
+        guard let data = maybeData else { return nil }
+        return try decoder.decode(T.self, from: data)
     }
     
     public func save(_ value: T) async throws {
-        try await Task.detached { [url = self.url, encoder = self.encoder] in
-            let data = try encoder.encode(value)
+        let data = try encoder.encode(value)
+        let url = self.url
+        
+        try await Task.detached { () -> Void in
             try data.write(to: url, options: .atomic)
         }.value
     }
