@@ -5,7 +5,6 @@ public struct ContentView: View {
     @State private var showingAdd = false
     @State private var editing: Item? = nil
     @State private var alertMessage: String?
-    @State private var bootTask: Task<Void, Error>? = nil
 
     public init(store: ItemsStore) {
         _store = State(initialValue: store)
