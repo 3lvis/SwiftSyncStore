@@ -25,7 +25,19 @@ public final class SyncStore<E: SyncEntity & Codable> {
     public private(set) var isBooting = false
     public private(set) var isSyncing = false
 
-    private var inFlight = 0 { didSet { isSyncing = inFlight > 0 } }
+    private var inFlight = 0 {
+        didSet {
+            if inFlight > 0 {
+                isSyncing = true
+            } else {
+                // Grace period to avoid flash on very short operations
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 250_000_000) // 250ms
+                    if inFlight == 0 { isSyncing = false }
+                }
+            }
+        }
+    }
     private var byID: [E.ID: E] = [:]
 
     private let service: any SyncService<E>
@@ -39,7 +51,21 @@ public final class SyncStore<E: SyncEntity & Codable> {
         self.cacheLocation = cacheLocation ?? .init()
     }
 
-    public func start() async throws { try await boot() }
+    private var didStart = false
+
+    public func start(autoRefresh: Bool = true) async throws {
+        if didStart { return }
+        do {
+            try await boot()
+            if autoRefresh {
+                try await refresh()
+            }
+            didStart = true
+        } catch {
+            didStart = false
+            throw error
+        }
+    }
 
     public func refresh() async throws {
         begin(); defer { end() }
@@ -78,21 +104,22 @@ public final class SyncStore<E: SyncEntity & Codable> {
         }
     }
 
-    // MARK: - boot + helpers
-
     private var didBoot = false
+
     private func boot() async throws {
-        guard !didBoot else { return }
-        didBoot = true
+        if didBoot { return }
         isBooting = true
         begin(); defer { isBooting = false; end() }
+
         let disk = try DiskCache<SyncSnapshot<E>>(location: cacheLocation)
         self.cache = disk
+
         if let snap = try await disk.load() {
             applyReplacing(snap.items)
             lastSync = snap.lastSync
         }
-        try await refresh()
+
+        didBoot = true
     }
 
     @inline(__always) private func begin() { inFlight += 1 }
