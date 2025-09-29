@@ -1,10 +1,11 @@
 import SwiftUI
 
 public struct ContentView: View {
-    @State private var store = ItemsStore(service: MockItemsService(seed: [
-        Item(title: "Buy milk"),
-        Item(title: "Walk dog", updatedAt: Date().addingTimeInterval(-3600))
-    ]))
+    @State private var store: ItemsStore
+
+    public init(store: ItemsStore) {
+        _store = State(initialValue: store)
+    }
 
     @State private var showingAdd = false
     @State private var editing: Item? = nil
@@ -15,7 +16,7 @@ public struct ContentView: View {
         NavigationView {
             List {
                 if store.isBooting { HStack { ProgressView(); Text("Syncing…") } }
-                
+
                 ForEach(store.items) { item in
                     Button(action: { editing = item }) {
                         HStack {
