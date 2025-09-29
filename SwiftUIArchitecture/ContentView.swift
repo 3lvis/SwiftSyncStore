@@ -15,7 +15,7 @@ public struct ContentView: View {
         NavigationStack {
             ItemsList(
                 items: store.items,
-                isBooting: store.isBooting,
+                isSyncing: store.isSyncing,
                 onTap: { editing = $0 },
                 onDelete: delete
             )
@@ -56,8 +56,7 @@ public struct ContentView: View {
                 Alert(title: Text(a.message))
             }
             .task {
-                bootTask = store.start()
-                do { try await bootTask?.value }
+                do { try await store.start() }
                 catch { alertMessage = "Boot failed: \(error.localizedDescription)" }
             }
         }
@@ -70,10 +69,10 @@ public struct ContentView: View {
         catch { alertMessage = "Refresh failed: \(error.localizedDescription)" }
     }
 
+    @MainActor
     private func delete(_ offsets: IndexSet) {
-        let ids: [String] = offsets.compactMap { index in
-            store.items.indices.contains(index) ? store.items[index].id : nil
-        }
+        let ids: [String] = offsets
+            .compactMap { store.items.indices.contains($0) ? store.items[$0].id : nil }
 
         Task {
             for id in ids {
@@ -86,7 +85,7 @@ public struct ContentView: View {
 
 struct ItemsList: View {
     let items: [Item]
-    let isBooting: Bool
+    let isSyncing: Bool
     let onTap: (Item) -> Void
     let onDelete: (IndexSet) -> Void
 
@@ -99,12 +98,12 @@ struct ItemsList: View {
                 .onDelete(perform: onDelete)
             }
 
-            SyncBadge(isVisible: isBooting)
+            SyncBadge(isVisible: isSyncing)
                 .padding(.trailing, 16)
                 .padding(.bottom, 16)
-                .accessibilityHidden(!isBooting)
+                .accessibilityHidden(!isSyncing)
         }
-        .animation(.easeInOut(duration: 0.25), value: isBooting)
+        .animation(.easeInOut(duration: 0.25), value: isSyncing)
     }
 }
 

@@ -31,11 +31,11 @@ public actor DiskCache<T: Codable> {
     public func load() async throws -> T? {
         let url = self.url
         
-        let maybeData = try await Task.detached { () -> Data? in
+        let maybeData = try await Task { () -> Data? in
             guard FileManager.default.fileExists(atPath: url.path) else { return nil }
             return try Data(contentsOf: url)
         }.value
-        
+
         guard let data = maybeData else { return nil }
         return try decoder.decode(T.self, from: data)
     }
@@ -44,7 +44,7 @@ public actor DiskCache<T: Codable> {
         let data = try encoder.encode(value)
         let url = self.url
         
-        try await Task.detached { () -> Void in
+        try await Task { () -> Void in
             try data.write(to: url, options: .atomic)
         }.value
     }
