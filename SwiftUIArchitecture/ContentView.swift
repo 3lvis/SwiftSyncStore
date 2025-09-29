@@ -1,12 +1,12 @@
 import SwiftUI
 
 public struct ContentView: View {
-    @State private var store: ItemsStore
+    @State private var store: SyncStore<Item>
     @State private var showingAdd = false
     @State private var editing: Item? = nil
     @State private var alertMessage: String?
 
-    public init(store: ItemsStore) {
+    public init(store: SyncStore<Item>) {
         _store = State(initialValue: store)
     }
 
@@ -136,7 +136,7 @@ struct SyncBadge: View {
                 HStack(spacing: 8) {
                     ProgressView()
                     Text("Syncing…")
-                        .font(.caption)
+                        .font(.caption.smallCaps())
                         .monospacedDigit()
                 }
                 .padding(.horizontal, 12)
@@ -155,9 +155,10 @@ public struct AlertError: Identifiable {
 }
 
 #Preview("ContentView") {
-    let store = ItemsStore(service: MockItemsService(seed: [
+    let service = MockItemsService(seed: [
         Item(title: "Buy milk"),
         Item(title: "Walk dog", updatedAt: Date().addingTimeInterval(-3600))
-    ], delay: 0))
+    ], delay: 0)
+    let store = SyncStore<Item>(service: service)
     ContentView(store: store)
 }

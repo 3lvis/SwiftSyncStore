@@ -1,9 +1,13 @@
 import Foundation
 
-public protocol ItemsService {
+public protocol ItemsService: SyncService where Entity == Item {
     func fetchItems() async throws -> [Item]
     func upsert(_ item: Item) async throws -> Item
     func delete(id: String) async throws
+}
+
+extension ItemsService {
+    public func fetchAll() async throws -> [Item] { try await fetchItems() }
 }
 
 public final class MockItemsService: ItemsService {

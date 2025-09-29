@@ -7,7 +7,7 @@ struct Main: App {
             Item(title: "Buy milk"),
             Item(title: "Walk dog", updatedAt: Date().addingTimeInterval(-3600))
         ])
-        let store = ItemsStore(service: service)
+        let store = SyncStore<Item>(service: service)
 
         WindowGroup {
             ContentView(store: store)

@@ -1,6 +1,6 @@
 import Foundation
 
-public struct Item: Identifiable, Equatable, Codable, Sendable {
+public struct Item: SyncEntity, Codable, Equatable {
     public let id: String
     public var title: String
     public var updatedAt: Date
