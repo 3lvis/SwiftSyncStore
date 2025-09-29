@@ -19,7 +19,7 @@ public struct ContentView: View {
                 onTap: { editing = $0 },
                 onDelete: delete
             )
-            .navigationTitle("Items Store Demo")
+            .navigationTitle("Items")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Refresh") { Task { await refresh() } }
@@ -94,7 +94,7 @@ struct ItemsList: View {
         ZStack(alignment: .bottomTrailing) {
             List {
                 ForEach(items) { item in
-                    ItemRow(item: item) { onTap(item) }
+                    ItemCell(item: item) { onTap(item) }
                 }
                 .onDelete(perform: onDelete)
             }
@@ -108,7 +108,7 @@ struct ItemsList: View {
     }
 }
 
-struct ItemRow: View {
+struct ItemCell: View {
     let item: Item
     let onTap: () -> Void
 
