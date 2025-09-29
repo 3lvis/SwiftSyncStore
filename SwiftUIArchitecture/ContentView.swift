@@ -17,13 +17,11 @@ public struct ContentView: View {
                 items: store.items,
                 isSyncing: store.isSyncing,
                 onTap: { editing = $0 },
-                onDelete: delete
+                onDelete: delete,
+                onRefresh: { await refresh() }
             )
             .navigationTitle("Items")
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Refresh") { Task { await refresh() } }
-                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { showingAdd = true } label: { Image(systemName: "plus") }
                 }
@@ -88,6 +86,7 @@ struct ItemsList: View {
     let isSyncing: Bool
     let onTap: (Item) -> Void
     let onDelete: (IndexSet) -> Void
+    let onRefresh: () async -> Void
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -97,6 +96,7 @@ struct ItemsList: View {
                 }
                 .onDelete(perform: onDelete)
             }
+            .refreshable { await onRefresh() }
 
             SyncBadge(isVisible: isSyncing)
                 .padding(.trailing, 16)
